@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/illustrations/ulm-mcp-logo.png" width="96" height="96" alt="ULM-MCP logo" />
+
 # ULM-MCP
 
 **Shared project memory for AI agents**
@@ -23,6 +25,12 @@
 I started ULM-MCP because multi-agent workflows can spend a surprising amount of context explaining the project to the next agent before it even starts the task. A coordinator using an agent harness may have to repeat prior decisions, constraints, rationale and relevant history every time it delegates work to a fresh worker. The more agents involved, the more opportunities there are to repeat that context.
 
 ULM-MCP gives cooperating agents a shared, source-aware project memory. Instead of passing the whole conversation, a coordinator can record important decisions once and an authorized worker can retrieve the relevant original evidence when needed. The task itself and its specific instructions still belong in the handoff. ULM-MCP complements orchestration and agent harnesses; it is not an orchestrator, an automatic chat logger, a new model or a guarantee of savings.
+
+## Watch the demo
+
+[![Watch the ULM-MCP delegation explainer: a coordinator repeatedly passes prior context to a worker](docs/illustrations/delegation-video-preview.png)](https://youtu.be/E1qpZDXeajE)
+
+[Watch on YouTube (1:58)](https://youtu.be/E1qpZDXeajE) · [Project website](https://laszlo-farkas.com/apps/ulm-mcp/)
 
 ## Try it in minutes
 
