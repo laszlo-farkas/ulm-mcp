@@ -122,6 +122,11 @@ Optional PayPal tips help support ongoing development and maintenance. ULM-MCP r
   <img src="https://img.shields.io/badge/Buy%20me%20a%20beer-$8-D48E27?style=for-the-badge&logo=beer&logoColor=white" alt="Buy me a beer ($8)">
 </a>
 
+&nbsp;
+<a href="https://paypal.me/laszlofarkas78">
+  <img src="https://img.shields.io/badge/Support%20this%20project-Any%20amount-168B75?style=for-the-badge&logo=paypal&logoColor=white" alt="Support this project (choose any amount)">
+</a>
+
 ## License
 
 BSD 3-Clause (see [LICENSE](LICENSE)). Third-party dependencies and independently downloaded models have their own licenses.
