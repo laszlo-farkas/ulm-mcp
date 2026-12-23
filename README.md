@@ -18,7 +18,11 @@
 
 **Public beta (0.1.1b1)** · A local-first shared project memory server for AI agents using the Model Context Protocol (MCP).
 
-Tell one agent to record a project decision. Later, another authorized MCP client can retrieve the relevant decision without necessarily replaying the entire conversation. ULM-MCP is a memory tool, not an automatic chat logger, a new model, a general compression guarantee or a complete AI assistant.
+**The problem is not only long conversations. It is the cost of delegating work between agents.**
+
+I started ULM-MCP because multi-agent workflows can spend a surprising amount of context explaining the project to the next agent before it even starts the task. A coordinator using an agent harness may have to repeat prior decisions, constraints, rationale and relevant history every time it delegates work to a fresh worker. The more agents involved, the more opportunities there are to repeat that context.
+
+ULM-MCP gives cooperating agents a shared, source-aware project memory. Instead of passing the whole conversation, a coordinator can record important decisions once and an authorized worker can retrieve the relevant original evidence when needed. The task itself and its specific instructions still belong in the handoff. ULM-MCP complements orchestration and agent harnesses; it is not an orchestrator, an automatic chat logger, a new model or a guarantee of savings.
 
 ## Try it in minutes
 
