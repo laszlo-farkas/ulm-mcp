@@ -20,6 +20,24 @@
 
 Tell one agent to record a project decision. Later, another authorized MCP client can retrieve the relevant decision without necessarily replaying the entire conversation. ULM-MCP is a memory tool, not an automatic chat logger, a new model, a general compression guarantee or a complete AI assistant.
 
+## Try it in minutes
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run one command. No repository clone or model download:
+
+```sh
+uv tool install --python 3.12 'ulm-mcp @ https://github.com/laszlo-farkas/ulm-mcp/releases/download/v0.1.1b1/ulm_mcp-0.1.1b1-py3-none-any.whl#sha256=365432e0bbb5637988c818a622b667d3b042bfc1a9bf605fbd6968a03f8ca074'
+```
+
+Verify the command with `"$(uv tool dir --bin)/ulm-mcp" --help`. Python 3.12 base installed-wheel tests passed on Apple Silicon and Linux; Windows is not supported in this beta. The wheel version and SHA-256 are pinned; dependencies resolve within the package's version ranges.
+
+- [Complete installation guide](docs/INSTALL.md): quick install, one-shot uvx, exact model download, and uninstall.
+- [Configure Claude Code or Codex](docs/CLIENTS.md): local MCP connection and a fictional handoff exercise.
+- [Reproducible source installation](docs/INSTALL.md#5-reproducible-development-install): locked dependencies and actual two-session MCP smoke.
+
+## Enable local semantic retrieval
+
+The quick installation supports an explicit lexical fixture for a fictional demo. For actual local semantic recall, install the `semantic` extra and download Nomic Embed Text v1.5 separately at the documented upstream revision. See the [complete semantic installation steps](docs/INSTALL.md#2-add-semantic-retrieval-optional). Model weights are not bundled or fetched automatically; use a different memory store from the lexical fixture.
+
 ## Why a shared memory?
 
 An agent can finish a session while another starts with no reliable project context. ULM-MCP stores explicit, dated decisions and original sources so that a compatible local MCP client can retrieve relevant evidence without copying an entire conversation. Read the [architecture and design rationale](docs/ARCHITECTURE.md) and [reproducible benchmark](benchmarks/README.md), including exact results and cases where the memory payload is larger. No real model token or cost savings are claimed.
@@ -39,24 +57,6 @@ The separate native Codex scripted transport test includes the real host request
 ![Actual native HTTP request body bytes, showing larger gains for longer synthetic histories](docs/illustrations/native-transport.svg)
 
 [Reproduce the actual native transport experiment](benchmarks/NATIVE-TRANSPORT.md). Neither context size nor HTTP body bytes are billed tokens, model-answer quality or cost savings.
-
-## Try it in minutes
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run one command. No repository clone or model download:
-
-```sh
-uv tool install --python 3.12 'ulm-mcp @ https://github.com/laszlo-farkas/ulm-mcp/releases/download/v0.1.1b1/ulm_mcp-0.1.1b1-py3-none-any.whl#sha256=365432e0bbb5637988c818a622b667d3b042bfc1a9bf605fbd6968a03f8ca074'
-```
-
-Verify the command with `"$(uv tool dir --bin)/ulm-mcp" --help`. Python 3.12 base installed-wheel tests passed on Apple Silicon and Linux; Windows is not supported in this beta. The wheel version and SHA-256 are pinned; dependencies resolve within the package's version ranges.
-
-- [Complete installation guide](docs/INSTALL.md): quick install, one-shot uvx, exact model download, and uninstall.
-- [Configure Claude Code or Codex](docs/CLIENTS.md): local MCP connection and a fictional handoff exercise.
-- [Reproducible source installation](docs/INSTALL.md#5-reproducible-development-install): locked dependencies and actual two-session MCP smoke.
-
-## Enable local semantic retrieval
-
-The quick installation supports an explicit lexical fixture for a fictional demo. For actual local semantic recall, install the `semantic` extra and download Nomic Embed Text v1.5 separately at the documented upstream revision. See the [complete semantic installation steps](docs/INSTALL.md#2-add-semantic-retrieval-optional). Model weights are not bundled or fetched automatically; use a different memory store from the lexical fixture.
 
 ## What it provides
 
