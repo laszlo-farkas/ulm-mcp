@@ -10,6 +10,8 @@ A small versioned decision record is a useful complementary interface, not a sub
 
 ## Data flow
 
+![Local MCP architecture](illustrations/handoff.svg)
+
 ```mermaid
 flowchart LR
   A["Agent A / approved writer"] -->|"Explicit note or dated decision"| M["Local MCP server"]
@@ -35,6 +37,8 @@ Source: the beta implementation in [src/ulm_mcp](../src/ulm_mcp/). No shared rem
 - **Local maintenance:** consolidation previews potential overlap and archive candidates; archive application is opt-in and reversible. This is not arbitrary automatic rewriting of project truth.
 
 ## Integrating agents
+
+![Illustrative versioned decision timeline](illustrations/decision-timeline.svg)
 
 For a project with an agreed local store, give each compatible local MCP host an explicit registration for that same store. Do not copy real account credentials into a config shared with other people. The beta defaults to stdio; optional loopback HTTP is bearer-protected and intended only for one trusted local scope.
 

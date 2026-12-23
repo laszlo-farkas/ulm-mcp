@@ -1,4 +1,20 @@
+<div align="center">
+
 # ULM-MCP
+
+**Shared project memory for AI agents**
+
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/laszlo-farkas/ulm-mcp/ci.yml?branch=main&label=CI)](https://github.com/laszlo-farkas/ulm-mcp/actions/workflows/ci.yml)
+[![Public beta](https://img.shields.io/github/v/release/laszlo-farkas/ulm-mcp?include_prereleases&label=public%20beta)](https://github.com/laszlo-farkas/ulm-mcp/releases)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![macOS and Linux base tests](https://img.shields.io/badge/tested-macOS%20%2B%20Linux-228B70)
+![MCP stdio](https://img.shields.io/badge/MCP-local%20stdio-148C9B)
+![Local-first](https://img.shields.io/badge/storage-local--first-5367B0)
+
+[Install](#try-it-in-minutes) · [Architecture](docs/ARCHITECTURE.md) · [Agent clients](docs/CLIENTS.md) · [Benchmarks](benchmarks/README.md) · [Releases](https://github.com/laszlo-farkas/ulm-mcp/releases)
+
+</div>
 
 **Public beta (0.1.1b1)** · A local-first shared project memory server for AI agents using the Model Context Protocol (MCP).
 
@@ -7,6 +23,16 @@ Tell one agent to record a project decision. Later, another authorized MCP clien
 ## Why a shared memory?
 
 An agent can finish a session while another starts with no reliable project context. ULM-MCP stores explicit, dated decisions and original sources so that a compatible local MCP client can retrieve relevant evidence without copying an entire conversation. Read the [architecture and design rationale](docs/ARCHITECTURE.md) and [reproducible benchmark](benchmarks/README.md), including exact results and cases where the memory payload is larger. No real model token or cost savings are claimed.
+
+![Two agents share explicitly recorded project decisions through local MCP, with canonical SQLite storage and a derived Qdrant index](docs/illustrations/handoff.svg)
+
+![A historical query returns the original 12-minute dispatch policy and a later query retrieves the replacement 28-minute policy](docs/illustrations/decision-timeline.svg)
+
+## Measured in a reproducible fixture
+
+![Canonical UTF-8 JSON context bytes: MCP evidence is larger for two short decisions alone but smaller in synthetic histories with 24 or 96 irrelevant messages; the empty arm contains no source](docs/illustrations/context-comparison.svg)
+
+These are measured context payload bytes over twelve synthetic cases, not model input-token or cost savings. [Read the method, exact result table and runnable code](benchmarks/README.md).
 
 ## Try it in minutes
 

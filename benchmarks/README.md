@@ -28,6 +28,8 @@ Run twice to check that the aggregate observations reproduce. Numeric payload si
 
 ## Results
 
+![Measured UTF-8 JSON context payload bytes, with distinct scales explicitly labelled and no billed-token claim](../docs/illustrations/context-comparison.svg)
+
 All 12 positive cases returned the exact dated source on both evidence-bearing arms. All eight negative controls returned no memory. The table sums four cases per history length (two projects x two dates) without dropping the unfavorable case.
 
 | Irrelevant messages per history | Full history (bytes) | MCP evidence (bytes) | Empty context (bytes) | Relative MCP payload difference |
@@ -47,3 +49,5 @@ The fixture uses an explicit known facet and lexical search text. It does not ev
 ## Next measurements
 
 For real cross-model experiments, freeze a new synthetic corpus and rubric before running generation, use the same task and model settings in each arm, retain actual per-request input/output/cache token receipts, and record tool-call overhead and elapsed time. Report exact correct evidence, unsupported answers, abstentions, stale decisions and conflicts, not just average size. Include no-memory and full-history baselines, short contexts, no-answer tasks, cold and repeated turns, and failure cases. Billable usage can be claimed only when receipts establish it.
+
+To regenerate these SVG illustrations from the recorded fixture results: `python benchmarks/render_charts.py`. The two architecture diagrams are explanatory, while the bar chart uses the actual result JSON.
