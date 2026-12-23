@@ -2,14 +2,15 @@
 
 This walkthrough is for an invented project in a disposable local workspace. It does not configure any existing real project. The installed-wheel test and [public benchmark](../benchmarks/) work without either a Claude or Codex account. The examples below follow the clients' documented stdio registration syntax; a live model's behavior, provider usage and connection permissions depend on the host.
 
-Install the base beta first using the [README](../README.md#try-it-in-minutes), and use a new, empty store. Substitute the absolute paths on your machine, for example:
+Install the base beta using the [one-command installation guide](INSTALL.md#1-quick-install-no-clone-and-no-model-download). For a fictional demo, copy the actual installed executable path and create a new empty store:
 
 ```sh
-ULM="/absolute/path/to/ULM-MCP/.venv/bin/ulm-mcp"
-STORE="/absolute/path/to/private-fictional-demo-store"
+ULM="$(uv tool dir --bin)/ulm-mcp"
+STORE="$(mktemp -d "$HOME/ulm-lexical-demo.XXXXXX")"
+printf 'Executable: %s\nStore: %s\n' "$ULM" "$STORE"
 ```
 
-Check that the executable is the expected installed beta. The fixture encoder is lexical and requires no download. For semantic retrieval use the separately documented checkpoint and a different store.
+Keep these paths for both clients and future sessions, rather than creating a separate store every time. If you installed from a source clone instead, use the absolute path to its `.venv/bin/ulm-mcp`. The fixture encoder is lexical and requires no model download. For semantic retrieval use the separately documented [semantic installation](INSTALL.md#2-add-semantic-retrieval-optional) and a different store.
 
 ## Claude Code
 

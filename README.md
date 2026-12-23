@@ -32,67 +32,31 @@ An agent can finish a session while another starts with no reliable project cont
 
 ![Canonical UTF-8 JSON context bytes: MCP evidence is larger for two short decisions alone but smaller in synthetic histories with 24 or 96 irrelevant messages; the empty arm contains no source](docs/illustrations/context-comparison.svg)
 
-These are measured context payload bytes over twelve synthetic cases, not model input-token or cost savings. [Read the method, exact result table and runnable code](benchmarks/README.md).
+**The larger the irrelevant history, the more room there is to reduce repeated context.** In this fixed synthetic example, the scoped MCP evidence was 94.41% smaller than the full context containing 96 irrelevant messages; the shortest case was 34.46% larger. [Read the method, exact result table and runnable code](benchmarks/README.md).
+
+The separate native Codex scripted transport test includes the real host request framing. At 384 irrelevant fictional messages, the actual outgoing HTTP body was **68.86% smaller** across four matched cases (541,404 vs 168,568 bytes). The 96-message body was 35.25% smaller; no model was invoked.
+
+![Actual native HTTP request body bytes, showing larger gains for longer synthetic histories](docs/illustrations/native-transport.svg)
+
+[Reproduce the actual native transport experiment](benchmarks/NATIVE-TRANSPORT.md). Neither context size nor HTTP body bytes are billed tokens, model-answer quality or cost savings.
 
 ## Try it in minutes
 
-Python 3.11–3.13 is accepted by the package; Python 3.12 installed-wheel tests passed on Apple Silicon and Linux; the local semantic smoke was independently verified on Apple Silicon. Install [uv](https://docs.astral.sh/uv/) first. From this source directory:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run one command. No repository clone or model download:
 
 ```sh
-uv sync --locked --python 3.12
-uv run --no-sync python scripts/verify_wheel.py .venv/bin/ulm-mcp
+uv tool install --python 3.12 'ulm-mcp @ https://github.com/laszlo-farkas/ulm-mcp/releases/download/v0.1.1b1/ulm_mcp-0.1.1b1-py3-none-any.whl#sha256=365432e0bbb5637988c818a622b667d3b042bfc1a9bf605fbd6968a03f8ca074'
 ```
 
-The smoke test writes an invented note through the actual installed MCP command from one stdio session, retrieves it from another, verifies the original, previews consolidation, then removes only its own temporary test store. It needs no model account or model weights. Windows is not supported by this beta; several storage/recovery checks currently depend on POSIX ownership and file permissions.
+Verify the command with `"$(uv tool dir --bin)/ulm-mcp" --help`. Python 3.12 base installed-wheel tests passed on Apple Silicon and Linux; Windows is not supported in this beta. The wheel version and SHA-256 are pinned; dependencies resolve within the package's version ranges.
 
-The smoke uses a deterministic lexical encoder, **not semantic retrieval**. To try it from a local MCP host, use absolute paths in its configuration, adjusted to your computer:
-
-```json
-{
-  "mcpServers": {
-    "ulm-demo": {
-      "command": "/absolute/path/to/ULM-MCP/.venv/bin/ulm-mcp",
-      "args": ["--store", "/absolute/path/to/private-fictional-demo-store", "--fixture-encoder"]
-    }
-  }
-}
-```
-
-For manual CLI registration and a fictional Claude-to-Codex exercise, see [local agent client setup](docs/CLIENTS.md). The precise config location depends on the client. No client configuration is automatically modified. Ask the agent to ingest a fictional note, then recall it in a different MCP session with the same demo store. Do not mix lexical and semantic stores.
+- [Complete installation guide](docs/INSTALL.md): quick install, one-shot uvx, exact model download, and uninstall.
+- [Configure Claude Code or Codex](docs/CLIENTS.md): local MCP connection and a fictional handoff exercise.
+- [Reproducible source installation](docs/INSTALL.md#5-reproducible-development-install): locked dependencies and actual two-session MCP smoke.
 
 ## Enable local semantic retrieval
 
-```sh
-uv sync --locked --python 3.12 --extra semantic
-```
-
-Obtain the upstream [Nomic Embed Text v1.5](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) safetensors checkpoint and tokenizer/configuration at an immutable revision. The previously tested revision is `e9b6763023c676ca8431644204f50c2b100d9aab`. The checkpoint and dependencies are not redistributed with this release. For example, after installing the semantic extra, explicitly download the model:
-
-```sh
-uv run --no-sync hf download nomic-ai/nomic-embed-text-v1.5 --revision e9b6763023c676ca8431644204f50c2b100d9aab --local-dir local-model
-uv run --no-sync python scripts/semantic_smoke.py local-model --model-id e9b6763023c676ca8431644204f50c2b100d9aab
-```
-
-A download is separate from the server; at runtime the server only loads local model files and disables Hugging Face model downloads and remote code. Always verify upstream provenance. A VERSION marker, when present, must equal the declared revision; it is not a cryptographic integrity check.
-
-Use a new private store for semantic retrieval:
-
-```json
-{
-  "mcpServers": {
-    "ulm-memory": {
-      "command": "/absolute/path/to/ULM-MCP/.venv/bin/ulm-mcp",
-      "args": [
-        "--store", "/absolute/path/to/private-project-memory",
-        "--model-path", "/absolute/path/to/ULM-MCP/local-model",
-        "--model-id", "e9b6763023c676ca8431644204f50c2b100d9aab"
-      ]
-    }
-  }
-}
-```
-
-The first semantic operation may return an explicit loading/no-operation status. Retry only after that explicit response; initialization continues in the same process. An arbitrary client timeout does not prove a write failed. The server never silently substitutes its lexical test encoder.
+The quick installation supports an explicit lexical fixture for a fictional demo. For actual local semantic recall, install the `semantic` extra and download Nomic Embed Text v1.5 separately at the documented upstream revision. See the [complete semantic installation steps](docs/INSTALL.md#2-add-semantic-retrieval-optional). Model weights are not bundled or fetched automatically; use a different memory store from the lexical fixture.
 
 ## What it provides
 

@@ -70,7 +70,8 @@ def full_source(history, date, facet):
                 and r["decision_record"]["valid_from"] <= date]
     return max(eligible, key=lambda x: x["valid_from"]) if eligible else None
 
-async def run(executable):
+async def run(executable, *, observe_context=None):
+    """Optional in-process observer receives only these fixed fictional payloads."""
     rows = []
     with tempfile.TemporaryDirectory(prefix="ulm-context-handoff-") as work:
         written = {}
@@ -119,6 +120,11 @@ async def run(executable):
                         memory_payload = {"question": q, "recall_args": req,
                                           "recall_response": rec, "source_args": source_req,
                                           "source_response": src}
+                        if observe_context is not None:
+                            observe_context({"project": slug, "as_of": date, "unrelated_notes": notes},
+                                            {"transcript": {"question": q, "history": history},
+                                             "memory": memory_payload,
+                                             "empty": {"question": q, "history": []}})
                         rows.append(dict(project=slug, as_of=date, unrelated_notes=notes,
                              full_context_bytes=byte_size({"question": q, "history": history}),
                              memory_context_bytes=byte_size(memory_payload),

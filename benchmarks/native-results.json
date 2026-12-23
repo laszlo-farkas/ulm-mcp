@@ -1,0 +1,280 @@
+{
+  "actual_generation_model_turns": 0,
+  "actual_http_requests": 36,
+  "actual_provider_calls": 0,
+  "billed_tokens": null,
+  "egress_probe": {
+    "allowed_loopback_port": true,
+    "other_loopback_port_blocked": true
+  },
+  "fixture_protocol": "synthetic-context-handoff-v1",
+  "native_cli": "codex-cli 0.172.0",
+  "protocol": "native-scripted-transport-v1",
+  "rows": [
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 195,
+          "request_body_bytes": 40835
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1378,
+          "request_body_bytes": 42146
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1016,
+          "request_body_bytes": 41740
+        }
+      },
+      "as_of": "2026-01-15T00:00:00Z",
+      "project": "orchard",
+      "unrelated_notes": 0
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 195,
+          "request_body_bytes": 40835
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1378,
+          "request_body_bytes": 42146
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 6647,
+          "request_body_bytes": 47563
+        }
+      },
+      "as_of": "2026-01-15T00:00:00Z",
+      "project": "orchard",
+      "unrelated_notes": 24
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 195,
+          "request_body_bytes": 40835
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1378,
+          "request_body_bytes": 42146
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 23567,
+          "request_body_bytes": 65059
+        }
+      },
+      "as_of": "2026-01-15T00:00:00Z",
+      "project": "orchard",
+      "unrelated_notes": 96
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 195,
+          "request_body_bytes": 40835
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1341,
+          "request_body_bytes": 42105
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1016,
+          "request_body_bytes": 41740
+        }
+      },
+      "as_of": "2026-02-15T00:00:00Z",
+      "project": "orchard",
+      "unrelated_notes": 0
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 195,
+          "request_body_bytes": 40835
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1341,
+          "request_body_bytes": 42105
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 6647,
+          "request_body_bytes": 47563
+        }
+      },
+      "as_of": "2026-02-15T00:00:00Z",
+      "project": "orchard",
+      "unrelated_notes": 24
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 195,
+          "request_body_bytes": 40835
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1341,
+          "request_body_bytes": 42105
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 23567,
+          "request_body_bytes": 65059
+        }
+      },
+      "as_of": "2026-02-15T00:00:00Z",
+      "project": "orchard",
+      "unrelated_notes": 96
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 205,
+          "request_body_bytes": 40845
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1411,
+          "request_body_bytes": 42179
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1062,
+          "request_body_bytes": 41786
+        }
+      },
+      "as_of": "2026-01-15T00:00:00Z",
+      "project": "lighthouse",
+      "unrelated_notes": 0
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 205,
+          "request_body_bytes": 40845
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1411,
+          "request_body_bytes": 42179
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 6693,
+          "request_body_bytes": 47609
+        }
+      },
+      "as_of": "2026-01-15T00:00:00Z",
+      "project": "lighthouse",
+      "unrelated_notes": 24
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 205,
+          "request_body_bytes": 40845
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1411,
+          "request_body_bytes": 42179
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 23613,
+          "request_body_bytes": 65105
+        }
+      },
+      "as_of": "2026-01-15T00:00:00Z",
+      "project": "lighthouse",
+      "unrelated_notes": 96
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 205,
+          "request_body_bytes": 40845
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1374,
+          "request_body_bytes": 42138
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1062,
+          "request_body_bytes": 41786
+        }
+      },
+      "as_of": "2026-02-15T00:00:00Z",
+      "project": "lighthouse",
+      "unrelated_notes": 0
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 205,
+          "request_body_bytes": 40845
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1374,
+          "request_body_bytes": 42138
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 6693,
+          "request_body_bytes": 47609
+        }
+      },
+      "as_of": "2026-02-15T00:00:00Z",
+      "project": "lighthouse",
+      "unrelated_notes": 24
+    },
+    {
+      "arms": {
+        "empty": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 205,
+          "request_body_bytes": 40845
+        },
+        "memory": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 1374,
+          "request_body_bytes": 42138
+        },
+        "transcript": {
+          "fixture_model_metadata_warning": true,
+          "prompt_utf8_bytes": 23613,
+          "request_body_bytes": 65105
+        }
+      },
+      "as_of": "2026-02-15T00:00:00Z",
+      "project": "lighthouse",
+      "unrelated_notes": 96
+    }
+  ],
+  "scripted_acknowledgements": 36
+}
