@@ -70,6 +70,8 @@ The separate native Codex scripted transport test includes the real host request
 
 [Reproduce the actual native transport experiment](benchmarks/NATIVE-TRANSPORT.md). Neither context size nor HTTP body bytes are billed tokens, model-answer quality or cost savings.
 
+[Explore the offline benchmark Observatory](dashboard/README.md), a self-contained report generated from the same reviewed public synthetic measurements.
+
 ## What it provides
 
 - Explicit note ingestion and relevance-ranked recall, using local embeddings with the semantic extra.
