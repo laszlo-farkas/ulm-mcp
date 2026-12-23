@@ -12,7 +12,7 @@
 ![MCP stdio](https://img.shields.io/badge/MCP-local%20stdio-148C9B)
 ![Local-first](https://img.shields.io/badge/storage-local--first-5367B0)
 
-[Install](#try-it-in-minutes) · [Architecture](docs/ARCHITECTURE.md) · [Agent clients](docs/CLIENTS.md) · [Benchmarks](benchmarks/README.md) · [Releases](https://github.com/laszlo-farkas/ulm-mcp/releases)
+[Install](#try-it-in-minutes) · [Architecture](docs/ARCHITECTURE.md) · [Agent clients](docs/CLIENTS.md) · [Benchmarks](benchmarks/README.md) · [Releases](https://github.com/laszlo-farkas/ulm-mcp/releases) · [Feedback](#feedback-and-ideas)
 
 </div>
 
@@ -91,6 +91,12 @@ uv run --no-sync python -B -m unittest discover -s tests -v
 ```
 
 The public tests are self-contained synthetic correctness and safety checks. The repository's Synthetic CI workflow runs the installed-wheel smoke and regression suite on standard GitHub-hosted macOS and Linux runners. A successful CI run is a platform-specific fixture result, not production compatibility or a semantic model test. Optional semantic smoke uses real local embeddings but no cloud provider or generation model. The release intentionally does not include private research traces, raw benchmark logs, model weights, user content, local account configuration or private stores.
+
+## Feedback and ideas
+
+I'd love to hear what you think of ULM-MCP. Ideas, suggestions, questions, and critical feedback are all welcome, especially if you've tried sharing memory between different agents. Please [open an issue](https://github.com/laszlo-farkas/ulm-mcp/issues) with your thoughts. A small, reproducible example using fictional data is particularly helpful for investigating unexpected results.
+
+Thank you for trying this early beta and helping shape what it becomes.
 
 ## License
 
