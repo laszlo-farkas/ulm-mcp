@@ -26,7 +26,7 @@ I started ULM-MCP because multi-agent workflows can spend a surprising amount of
 
 ULM-MCP gives cooperating agents a shared, source-aware project memory. Instead of passing the whole conversation, a coordinator can record important decisions once and an authorized worker can retrieve the relevant original evidence when needed. The task itself and its specific instructions still belong in the handoff. ULM-MCP complements orchestration and agent harnesses; it is not an orchestrator, an automatic chat logger, a new model or a guarantee of savings.
 
-## Watch the demo
+## Watch the concept
 
 [![Watch the ULM-MCP delegation explainer: a coordinator repeatedly passes prior context to a worker](docs/illustrations/delegation-video-preview.png)](https://youtu.be/E1qpZDXeajE)
 
