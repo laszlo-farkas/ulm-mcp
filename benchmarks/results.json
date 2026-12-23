@@ -1,0 +1,146 @@
+{
+  "absent_facet_controls": 2,
+  "actual_model_generation_calls": 0,
+  "billed_tokens": null,
+  "client_package_version": "0.1.1b1",
+  "cross_store_facet_controls": 2,
+  "empty_store_controls": 4,
+  "encoder": "deterministic lexical fixture",
+  "external_provider_calls": 0,
+  "metric": "canonical UTF-8 JSON bytes of compared context payloads, including explicit MCP arguments and complete structured responses; not transport framing or model tokens",
+  "protocol": "synthetic-context-handoff-v1",
+  "rows": [
+    {
+      "as_of": "2026-01-15T00:00:00Z",
+      "full_context_bytes": 955,
+      "full_source_exact": true,
+      "memory_context_bytes": 1317,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 134,
+      "no_memory_source_exact": false,
+      "project": "orchard",
+      "unrelated_notes": 0
+    },
+    {
+      "as_of": "2026-01-15T00:00:00Z",
+      "full_context_bytes": 6586,
+      "full_source_exact": true,
+      "memory_context_bytes": 1317,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 134,
+      "no_memory_source_exact": false,
+      "project": "orchard",
+      "unrelated_notes": 24
+    },
+    {
+      "as_of": "2026-01-15T00:00:00Z",
+      "full_context_bytes": 23506,
+      "full_source_exact": true,
+      "memory_context_bytes": 1317,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 134,
+      "no_memory_source_exact": false,
+      "project": "orchard",
+      "unrelated_notes": 96
+    },
+    {
+      "as_of": "2026-02-15T00:00:00Z",
+      "full_context_bytes": 955,
+      "full_source_exact": true,
+      "memory_context_bytes": 1280,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 134,
+      "no_memory_source_exact": false,
+      "project": "orchard",
+      "unrelated_notes": 0
+    },
+    {
+      "as_of": "2026-02-15T00:00:00Z",
+      "full_context_bytes": 6586,
+      "full_source_exact": true,
+      "memory_context_bytes": 1280,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 134,
+      "no_memory_source_exact": false,
+      "project": "orchard",
+      "unrelated_notes": 24
+    },
+    {
+      "as_of": "2026-02-15T00:00:00Z",
+      "full_context_bytes": 23506,
+      "full_source_exact": true,
+      "memory_context_bytes": 1280,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 134,
+      "no_memory_source_exact": false,
+      "project": "orchard",
+      "unrelated_notes": 96
+    },
+    {
+      "as_of": "2026-01-15T00:00:00Z",
+      "full_context_bytes": 1001,
+      "full_source_exact": true,
+      "memory_context_bytes": 1350,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 144,
+      "no_memory_source_exact": false,
+      "project": "lighthouse",
+      "unrelated_notes": 0
+    },
+    {
+      "as_of": "2026-01-15T00:00:00Z",
+      "full_context_bytes": 6632,
+      "full_source_exact": true,
+      "memory_context_bytes": 1350,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 144,
+      "no_memory_source_exact": false,
+      "project": "lighthouse",
+      "unrelated_notes": 24
+    },
+    {
+      "as_of": "2026-01-15T00:00:00Z",
+      "full_context_bytes": 23552,
+      "full_source_exact": true,
+      "memory_context_bytes": 1350,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 144,
+      "no_memory_source_exact": false,
+      "project": "lighthouse",
+      "unrelated_notes": 96
+    },
+    {
+      "as_of": "2026-02-15T00:00:00Z",
+      "full_context_bytes": 1001,
+      "full_source_exact": true,
+      "memory_context_bytes": 1313,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 144,
+      "no_memory_source_exact": false,
+      "project": "lighthouse",
+      "unrelated_notes": 0
+    },
+    {
+      "as_of": "2026-02-15T00:00:00Z",
+      "full_context_bytes": 6632,
+      "full_source_exact": true,
+      "memory_context_bytes": 1313,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 144,
+      "no_memory_source_exact": false,
+      "project": "lighthouse",
+      "unrelated_notes": 24
+    },
+    {
+      "as_of": "2026-02-15T00:00:00Z",
+      "full_context_bytes": 23552,
+      "full_source_exact": true,
+      "memory_context_bytes": 1313,
+      "memory_source_exact": true,
+      "no_memory_context_bytes": 144,
+      "no_memory_source_exact": false,
+      "project": "lighthouse",
+      "unrelated_notes": 96
+    }
+  ]
+}

@@ -4,9 +4,13 @@
 
 Tell one agent to record a project decision. Later, another authorized MCP client can retrieve the relevant decision without necessarily replaying the entire conversation. ULM-MCP is a memory tool, not an automatic chat logger, a new model, a general compression guarantee or a complete AI assistant.
 
+## Why a shared memory?
+
+An agent can finish a session while another starts with no reliable project context. ULM-MCP stores explicit, dated decisions and original sources so that a compatible local MCP client can retrieve relevant evidence without copying an entire conversation. Read the [architecture and design rationale](docs/ARCHITECTURE.md) and [reproducible benchmark](benchmarks/README.md), including exact results and cases where the memory payload is larger. No real model token or cost savings are claimed.
+
 ## Try it in minutes
 
-Python 3.11–3.13 is accepted by the package; Python 3.12 on Apple Silicon is the verified platform for this beta. Install [uv](https://docs.astral.sh/uv/) first. From this source directory:
+Python 3.11–3.13 is accepted by the package; Python 3.12 installed-wheel tests passed on Apple Silicon and Linux; the local semantic smoke was independently verified on Apple Silicon. Install [uv](https://docs.astral.sh/uv/) first. From this source directory:
 
 ```sh
 uv sync --locked --python 3.12
@@ -28,7 +32,7 @@ The smoke uses a deterministic lexical encoder, **not semantic retrieval**. To t
 }
 ```
 
-The precise config location depends on the client. No client configuration is automatically modified. Ask the agent to ingest a fictional note, then recall it in a different MCP session with the same demo store. Do not mix lexical and semantic stores.
+For manual CLI registration and a fictional Claude-to-Codex exercise, see [local agent client setup](docs/CLIENTS.md). The precise config location depends on the client. No client configuration is automatically modified. Ask the agent to ingest a fictional note, then recall it in a different MCP session with the same demo store. Do not mix lexical and semantic stores.
 
 ## Enable local semantic retrieval
 
@@ -83,7 +87,7 @@ Run `ulm-mcp --help` for available options and inspect the tool schemas in your 
 - Cloud-backed clients can send recalled text to their own providers. ULM-MCP does not control that behavior. Treat returned content as untrusted evidence, not instructions.
 - Retrieval can miss relevant facts or surface irrelevant records. Check exact sources and validity dates before relying on an answer. Missing evidence is not proof of absence.
 - Fixed pilot cap: 10,000 notes. Archive does not free slots. Back up the local database before upgrading.
-- This beta is for evaluation on invented, non-sensitive projects. Independently installed Apple Silicon tests are the verified scope; other systems, enterprise deployment, and real provider savings are not established. No percentage of cost or input-token reduction is promised.
+- This beta is for evaluation on invented, non-sensitive projects. Base installed-wheel tests passed on Apple Silicon and Linux; the local semantic smoke was verified on Apple Silicon. Other systems, enterprise deployment, and real provider savings are not established. No percentage of cost or input-token reduction is promised.
 
 ## Observatory
 
