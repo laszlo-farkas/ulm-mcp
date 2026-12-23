@@ -60,5 +60,10 @@ jobs:
       - name: Run public synthetic regression suite
         run: .venv/bin/python -B -m unittest discover -s tests -v
 
+      - name: Verify offline Observatory fixtures and report
+        run: |
+          .venv/bin/python -I -B dashboard/build_observatory.py --check
+          .venv/bin/python -B -m unittest discover -s dashboard -v
+
       - name: Verify reproducible synthetic context handoff
         run: .venv/bin/python -I -B benchmarks/context_handoff.py .venv/bin/ulm-mcp
