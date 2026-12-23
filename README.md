@@ -14,7 +14,7 @@
 ![MCP stdio](https://img.shields.io/badge/MCP-local%20stdio-148C9B)
 ![Local-first](https://img.shields.io/badge/storage-local--first-5367B0)
 
-[Install](#try-it-in-minutes) · [Architecture](docs/ARCHITECTURE.md) · [Agent clients](docs/CLIENTS.md) · [Benchmarks](benchmarks/README.md) · [Releases](https://github.com/laszlo-farkas/ulm-mcp/releases) · [Feedback](#feedback-and-ideas)
+[Install](#try-it-in-minutes) · [Architecture](docs/ARCHITECTURE.md) · [Agent clients](docs/CLIENTS.md) · [Benchmarks](benchmarks/README.md) · [Releases](https://github.com/laszlo-farkas/ulm-mcp/releases) · [Feedback](#feedback-and-ideas) · [Support](#support)
 
 </div>
 
@@ -109,6 +109,18 @@ The public tests are self-contained synthetic correctness and safety checks. The
 I'd love to hear what you think of ULM-MCP. Ideas, suggestions, questions, and critical feedback are all welcome, especially if you've tried sharing memory between different agents. Please [open an issue](https://github.com/laszlo-farkas/ulm-mcp/issues) with your thoughts. A small, reproducible example using fictional data is particularly helpful for investigating unexpected results.
 
 Thank you for trying this early beta and helping shape what it becomes.
+
+## Support
+
+Optional PayPal tips help support ongoing development and maintenance. ULM-MCP remains completely free and open source.
+
+<a href="https://paypal.me/laszlofarkas78/5USD">
+  <img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-$5-FF8406?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Buy me a coffee ($5)">
+</a>
+&nbsp;
+<a href="https://paypal.me/laszlofarkas78/8USD">
+  <img src="https://img.shields.io/badge/Buy%20me%20a%20beer-$8-D48E27?style=for-the-badge&logo=beer&logoColor=white" alt="Buy me a beer ($8)">
+</a>
 
 ## License
 
