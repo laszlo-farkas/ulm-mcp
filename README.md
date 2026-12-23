@@ -13,7 +13,7 @@ uv sync --locked --python 3.12
 uv run --no-sync python scripts/verify_wheel.py .venv/bin/ulm-mcp
 ```
 
-The smoke test writes an invented note through the actual installed MCP command from one stdio session, retrieves it from another, verifies the original, previews consolidation, then removes only its own temporary test store. It needs no model account or model weights. On Windows, use `.venv/Scripts/ulm-mcp.exe` instead; Windows has not been verified.
+The smoke test writes an invented note through the actual installed MCP command from one stdio session, retrieves it from another, verifies the original, previews consolidation, then removes only its own temporary test store. It needs no model account or model weights. Windows is not supported by this beta; several storage/recovery checks currently depend on POSIX ownership and file permissions.
 
 The smoke uses a deterministic lexical encoder, **not semantic retrieval**. To try it from a local MCP host, use absolute paths in its configuration, adjusted to your computer:
 
@@ -96,7 +96,7 @@ uv sync --locked --python 3.12
 uv run --no-sync python -B -m unittest discover -s tests -v
 ```
 
-The public tests are self-contained synthetic correctness and safety checks. Optional semantic smoke uses real local embeddings but no cloud provider or generation model. The release intentionally does not include private research traces, raw benchmark logs, model weights, user content, local account configuration or private stores.
+The public tests are self-contained synthetic correctness and safety checks. The repository's Synthetic CI workflow runs the installed-wheel smoke and regression suite on standard GitHub-hosted macOS and Linux runners. A successful CI run is a platform-specific fixture result, not production compatibility or a semantic model test. Optional semantic smoke uses real local embeddings but no cloud provider or generation model. The release intentionally does not include private research traces, raw benchmark logs, model weights, user content, local account configuration or private stores.
 
 ## License
 

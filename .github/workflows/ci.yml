@@ -1,0 +1,61 @@
+name: Synthetic CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synthetic-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installed-wheel:
+    name: Python 3.12 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    env:
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.10.12'
+          enable-cache: false
+          add-problem-matchers: false
+
+      - name: Install locked base dependencies
+        run: |
+          uv python install 3.12
+          uv sync --locked --python 3.12 --no-install-project --no-default-groups --no-build
+
+      - name: Build and install the wheel
+        run: |
+          uv build --python 3.12 --no-sources
+          uv pip install --python .venv/bin/python --no-deps dist/*.whl
+          uv pip check --python .venv/bin/python
+
+      - name: Verify installed package
+        run: |
+          .venv/bin/python -I -B -c "import importlib.metadata as m, pathlib, sys, ulm_mcp; assert pathlib.Path(ulm_mcp.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()), ulm_mcp.__file__; print(m.version('ulm-mcp'))"
+          .venv/bin/python -I -B scripts/verify_wheel.py .venv/bin/ulm-mcp
+
+      - name: Run public synthetic regression suite
+        run: .venv/bin/python -B -m unittest discover -s tests -v
