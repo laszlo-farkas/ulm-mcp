@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ulm-mcp"
-version = "0.1.1b1"
+version = "0.1.1.dev18+release-docs"
 description = "Experimental local-first cross-model memory server for MCP"
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -25,5 +25,6 @@ packages = ["src/ulm_mcp"]
 [tool.hatch.build.targets.sdist]
 include = [
   "/README.md", "/LICENSE", "/pyproject.toml", "/uv.lock",
-  "/src/ulm_mcp/*.py", "/scripts/*.py", "/tests/*.py"
+  "/src/ulm_mcp/*.py", "/scripts/*.py", "/tests/*.py",
+  "/docs/**", "/benchmarks/**", "/dashboard/**", "/.github/workflows/ci.yml"
 ]

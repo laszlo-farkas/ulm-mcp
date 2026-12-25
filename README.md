@@ -20,6 +20,8 @@
 
 **Public beta (0.1.1b1)** · A local-first shared project memory server for AI agents using the Model Context Protocol (MCP).
 
+The install commands, platform badges and published measurements on this page refer to that public beta. Unreleased candidate notes describe source under review, not a downloadable update. Private development version ordering is not a public upgrade path.
+
 **The problem is not only long conversations. It is the cost of delegating work between agents.**
 
 I started ULM-MCP because multi-agent workflows can spend a surprising amount of context explaining the project to the next agent before it even starts the task. A coordinator using an agent harness may have to repeat prior decisions, constraints, rationale and relevant history every time it delegates work to a fresh worker. The more agents involved, the more opportunities there are to repeat that context.
@@ -45,6 +47,7 @@ Verify the command with `"$(uv tool dir --bin)/ulm-mcp" --help`. Python 3.12 bas
 - [Complete installation guide](docs/INSTALL.md): quick install, one-shot uvx, exact model download, and uninstall.
 - [Configure Claude Code or Codex](docs/CLIENTS.md): local MCP connection and a fictional handoff exercise.
 - [Reproducible source installation](docs/INSTALL.md#5-reproducible-development-install): locked dependencies and actual two-session MCP smoke.
+- [Back up or prepare a recovery copy](docs/INSTALL.md#6-back-up-or-prepare-a-recovery-copy): private SQLite snapshots using the source-clone scripts.
 
 ## Enable local semantic retrieval
 
@@ -81,6 +84,8 @@ The separate native Codex scripted transport test includes the real host request
 - Local stdio by default; optional bearer-protected loopback HTTP, only for one trusted local scope.
 - Optional local Ollama evidence verifier; disabled unless configured. An answerable label is not proof of truth or authorization. The original-evidence projection is experimental.
 
+**Unreleased development candidate:** one-call exact original recall is being evaluated. The published v0.1.1b1 wheel does not support this mode. See [candidate behavior and limits](docs/ARCHITECTURE.md#unreleased-exact-original-recall). The download instructions above still install the published beta.
+
 Run `ulm-mcp --help` for available options and inspect the tool schemas in your MCP client's tool list. Keep the same data directory across sessions intended to share memory; use different data directories for unrelated projects.
 
 ## Safety and beta limits
@@ -95,7 +100,7 @@ Run `ulm-mcp --help` for available options and inspect the tool schemas in your 
 
 ## Observatory
 
-A local aggregate-only measurement dashboard is in research development and is not included in this starter release. This beta sets no automatic token or billing claims.
+The Observatory is an aggregate-only fixture report accompanying the source repository and the development candidate's source archive, not part of the installed wheel. It reproduces the documented public synthetic measurements; it does not collect automatic token or billing data.
 
 ## Tests
 

@@ -1,6 +1,6 @@
 # Install ULM-MCP in one command
 
-ULM-MCP is distributed as a Python wheel on [GitHub Releases](https://github.com/laszlo-farkas/ulm-mcp/releases). This beta is for invented, non-sensitive projects. Python 3.12 base installed-wheel tests passed on Apple Silicon and Linux; Windows is not supported. The first download needs internet access to obtain the wheel and Python dependencies. No PyPI release named `ulm-mcp` is assumed.
+ULM-MCP is distributed as a Python wheel on [GitHub Releases](https://github.com/laszlo-farkas/ulm-mcp/releases). This beta is for invented, non-sensitive projects. The pinned commands below intentionally install the published v0.1.1b1 wheel, not an unreleased development candidate. Python 3.12 base installed-wheel tests passed on Apple Silicon and Linux; Windows is not supported. The first download needs internet access to obtain the wheel and Python dependencies. No PyPI release named `ulm-mcp` is assumed.
 
 ## 1. Quick install (no clone and no model download)
 
@@ -10,7 +10,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first. If 
 uv tool install --python 3.12 'ulm-mcp @ https://github.com/laszlo-farkas/ulm-mcp/releases/download/v0.1.1b1/ulm_mcp-0.1.1b1-py3-none-any.whl#sha256=365432e0bbb5637988c818a622b667d3b042bfc1a9bf605fbd6968a03f8ca074'
 ```
 
-The version and SHA-256 fragment bind the package to the reviewed release wheel. Compare it with the release's [SHA256SUMS.txt](https://github.com/laszlo-farkas/ulm-mcp/releases/download/v0.1.1b1/SHA256SUMS.txt). uv creates an isolated Python environment and exposes the command; it does not edit your agent configuration. Python 3.12 must already be available or uv can obtain it. The wheel is pinned; dependencies resolve within its version ranges. For a fully locked dependency reproduction, use the [source installation](#5-reproducible-development-install).
+The version and SHA-256 fragment bind the package to the reviewed release wheel. Compare it with the release's [SHA256SUMS.txt](https://github.com/laszlo-farkas/ulm-mcp/releases/download/v0.1.1b1/SHA256SUMS.txt). uv creates an isolated Python environment and exposes the command; it does not edit your agent configuration. Python 3.12 must already be available or uv can obtain it. The wheel is pinned; dependencies resolve within its version ranges. For a fully locked dependency reproduction, use the [source installation](#5-reproducible-development-install). The package metadata permits Python 3.11 through 3.13; this is not a tested runtime matrix. The recommended instructions use Python 3.12. Exact private candidate native and semantic runtime checks were performed on macOS ARM64 with pinned Python 3.12 dependencies; other Python/OS/dependency combinations remain separate validation gates.
 
 Check exactly which command to use:
 
@@ -116,13 +116,48 @@ Inspect your paths before deleting any stores; do not delete data just to upgrad
 
 ## 5. Reproducible development install
 
-If you want to run the public tests and benchmark with the repository's dependency lock, use a separate clone:
+To reproduce the published v0.1.1b1 source and dependency lock, use a separate clone and the exact release commit:
 
 ```sh
 git clone https://github.com/laszlo-farkas/ulm-mcp.git
 cd ulm-mcp
+git checkout --detach 07c0d4d3266aeceb8ec56d68ac850ad27d582e9d
 uv sync --locked --python 3.12
 uv run --no-sync python scripts/verify_wheel.py .venv/bin/ulm-mcp
 ```
 
-The last command checks actual MCP stdio ingestion, recall, and original-source retrieval across two separate sessions with fictional data, then cleans up only its own temporary test store. It needs no generation model or account.
+The last command checks actual MCP stdio ingestion, recall, and original-source retrieval across two separate sessions with fictional data, then cleans up only its own temporary test store. It needs no generation model or account. If working with an already extracted source archive or another deliberately selected checkout, run the lock and test commands from that exact tree instead. An unpublished candidate is not obtained by cloning the public beta. Inspect its installed package version with `uv run --no-sync python -c "from importlib.metadata import version; print(version('ulm-mcp'))"`.
+
+## 6. Back up or prepare a recovery copy
+
+The backup and recovery scripts are in the source clone from section 5 (and in a source distribution); they are not commands installed by the wheel. Use the Python environment from that clone. Before upgrading or switching stores, stop the memory server processes that use that store, including any standalone HTTP server and scheduled maintenance, and close their clients. Confirm they have stopped so that no later writes are missed. Choose the exact existing store path rather than its parent directory.
+
+For example, with `STORE` set to the fictional demo directory from section 3:
+
+```sh
+BACKUP_DIR="$(mktemp -d "$HOME/ulm-backup.XXXXXX")"
+.venv/bin/python scripts/backup_snapshot.py --store "$STORE" --output "$BACKUP_DIR/memory.sqlite3"
+```
+
+This uses SQLite's backup API to include the committed view, including committed WAL changes, then verifies a standalone non-WAL snapshot. Do not simply copy `memory.sqlite3` while WAL may contain committed data. Later writes are not included. The command does not replace an existing backup or modify the source records.
+
+Check the returned revision and byte count and preserve a separate checksum:
+
+```sh
+(cd "$BACKUP_DIR" && shasum -a 256 memory.sqlite3 > SHA256SUMS)
+(cd "$BACKUP_DIR" && shasum -c SHA256SUMS)
+```
+
+Retain the snapshot, checksum and exact encoder/embedding-space identity as private data; the contents are not application-encrypted.
+
+To prepare a recovery copy, create a new empty private directory and choose the embedding space of the original store. For the fictional lexical fixture:
+
+```sh
+RECOVERY="$(mktemp -d "$HOME/ulm-recovery.XXXXXX")"
+(cd "$BACKUP_DIR" && shasum -c SHA256SUMS) &&
+.venv/bin/python scripts/restore_snapshot.py --backup "$BACKUP_DIR/memory.sqlite3" --store "$RECOVERY" --expected-space 'hash-lexical-fixture-v1:256'
+```
+
+For the exact semantic checkpoint in section 2, the expected space instead is `nomic-v1.5:matryoshka-256:e9b6763023c676ca8431644204f50c2b100d9aab`. The recovery script refuses a different embedding space, a nonempty destination or a backup with SQLite sidecars. It does not replace your existing store.
+
+Before changing an MCP registration to the recovery path, check the backup checksum again, use the same encoder (and exact checkpoint revision for semantic stores), and verify a known fictional decision and its exact original source with the same validity date. Keep the original store and snapshot until you have confirmed the recovery; do not delete or overwrite them as part of this procedure. This is a private, exclusive-store recovery procedure, not automatic backup, encryption or protection against arbitrary concurrent writers.

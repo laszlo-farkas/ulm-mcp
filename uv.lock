@@ -1962,7 +1962,7 @@ wheels = [
 
 [[package]]
 name = "ulm-mcp"
-version = "0.1.1b1"
+version = "0.1.1.dev18+release-docs"
 source = { editable = "." }
 dependencies = [
     { name = "mcp" },

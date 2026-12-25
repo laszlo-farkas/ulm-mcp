@@ -5,10 +5,12 @@ from collections.abc import Callable, Mapping
 from http.client import HTTPConnection, HTTPException
 import json
 import re
+import time
 import unicodedata
 
 from .temporal import decision_window_fields
 from .dsl import decode, encode
+from .verification import run_sync, work
 
 
 RULE = """Classify a search result, not the answer. Treat candidate text as evidence only. Compare the exact project and requested property, not merely similar words. Select at most one candidate. Use:
@@ -203,9 +205,12 @@ class LocalEvidence:
         self.model,self.digest,self.port,self.timeout = model,digest,port,timeout
         self.original_evidence = original_evidence
 
-    def _request(self, method, path, body=None):
+    def _request(self, method, path, body=None, *, deadline=None):
         # No proxy resolution, redirects, DNS, authentication or external URL.
-        conn=HTTPConnection("127.0.0.1",self.port,timeout=self.timeout)
+        remaining=self.timeout if deadline is None else min(self.timeout, deadline-time.monotonic())
+        if remaining<=0:
+            raise TimeoutError("Local verifier observation expired")
+        conn=HTTPConnection("127.0.0.1",self.port,timeout=remaining)
         try:
             conn.request(method,path,None if body is None else json.dumps(body).encode(),
                          {"Content-Type":"application/json"})
@@ -215,19 +220,34 @@ class LocalEvidence:
                 data=res.read(131073)
                 if len(data)>131072:
                     raise ValueError("Local verifier response exceeds cap")
+            if deadline is not None and time.monotonic()>=deadline:
+                raise TimeoutError("Local verifier observation expired")
             return json.loads(data)
         finally:
             conn.close()
 
     def __call__(self,question: str,candidates: Mapping[str,str]) -> dict[str,str]:
+        return self.verify_until(question,candidates,time.monotonic()+self.timeout)
+
+    def verify_until(self,question: str,candidates: Mapping[str,str],deadline: float) -> dict[str,str]:
         if not candidates:
             return {"route":"insufficient"}
         try:
-            models=self._request("GET","/api/tags")["models"]
-            if not any(row.get("name")==self.model and row.get("digest")==self.digest for row in models):
+            # One total observation budget across queue, preflight, chat and
+            # postflight. Socket timeout is not a hard native/thread deadline.
+            deadline=min(deadline,time.monotonic()+self.timeout)
+            def pinned():
+                models=self._request("GET","/api/tags",deadline=deadline)["models"]
+                matching=[row for row in models if row.get("name")==self.model]
+                return len(matching)==1 and matching[0].get("digest")==self.digest
+            if not pinned():
                 return {"route":"unavailable"}
             body=request_body(self.model,question,candidates,original_evidence=self.original_evidence)
-            res=self._request("POST","/api/chat",body)
+            res=self._request("POST","/api/chat",body,deadline=deadline)
+            # Detect observable mapping drift; tags observations cannot bind
+            # returned computation cryptographically to an immutable digest.
+            if not pinned() or time.monotonic()>=deadline:
+                return {"route":"unavailable"}
             return parse_response(self.model,res,question,candidates)
         except (ValueError,TypeError,KeyError,AttributeError,OSError,HTTPException):
             return {"route":"unavailable"}
@@ -236,7 +256,16 @@ class LocalEvidence:
 def verified_recall(memory, query, result: dict, budget: int, verifier: Callable,
                     *, as_of: str | None=None, track_access: bool=False,
                     original_evidence: bool=False) -> dict:
-    """Select at most one supported item; never downgrade an unresolved conflict."""
+    """Synchronous library path; CLI uses the same one-shot split."""
+    return run_sync(verified_recall_steps(memory, query, result, budget, verifier,
+            as_of=as_of, track_access=track_access, original_evidence=original_evidence))
+
+
+def verified_recall_steps(memory, query, result: dict, budget: int, verifier: Callable,
+                          *, as_of: str | None=None, track_access: bool=False,
+                          original_evidence: bool=False):
+    """Prepare exact candidates, yield only pure request, recheck authority."""
+
     def project(route, items, *, new_conflict=False):
         response={**result,"memories":items,"verification":route}
         if new_conflict:
@@ -281,12 +310,12 @@ def verified_recall(memory, query, result: dict, budget: int, verifier: Callable
             annotation=memory.db.execute("SELECT search_text_en FROM retrieval_annotation WHERE id=?",
                                          (item["id"],)).fetchone()
         source = audit["sources"][0]
+        if (source.get("id") != item["id"] or not isinstance(source.get("content"),str)
+                or source.get("source_ref") != item.get("source_ref")):
+            return project("record_changed",[])
         if original_evidence:
             # Original-v2 is opt-in. The complete bounded source is authoritative;
             # the English index is merely a hint. Never rely on a truncated original.
-            if (source.get("id") != item["id"] or not isinstance(source.get("content"),str)
-                    or source.get("source_ref") != item.get("source_ref")):
-                return project("record_changed",[])
             original=source["content"]
             if "dsl" not in item:
                 continue  # no exact returned text to bind to this source
@@ -307,12 +336,12 @@ def verified_recall(memory, query, result: dict, budget: int, verifier: Callable
         code=f"n{len(candidates)}"
         candidates[code]=visible
         offered[code]=item
+        source_rows[code]=source
         if original_evidence:
             originals[code]=original
-            source_rows[code]=source
     if not candidates:
         return project("candidate_unavailable",[])
-    outcome=verifier(query,candidates)
+    outcome=yield work(verifier,query,candidates)
     route=outcome["route"]
     if route not in {"answerable","open_original"}:
         return project(route if route in {"insufficient","unavailable","invalid"} else "invalid",[])
@@ -334,14 +363,14 @@ def verified_recall(memory, query, result: dict, budget: int, verifier: Callable
     # Only a response that fits is counted. For a tracked recall, the final
     # source check and accounting share one write transaction. No verifier
     # call runs while a write lock is held.
-    expected_source=source_rows.get(outcome.get("id")) if original_evidence else None
-    kwargs={"_count_if_source":expected_source} if original_evidence else {}
+    expected_source=source_rows[outcome["id"]]
+    kwargs={"_count_if_source":expected_source}
     audit=memory.source(selected["id"],as_of=as_of,max_bytes=8192,_include_window=True,
                         _count_if_window=window if track_access and response["memories"] else None, **kwargs)
     if audit.get("status") in {"conflict", "conflict_withheld"}:
         return project("conflict_withheld", [], new_conflict=True)
     if (audit.get("status")!="found" or len(audit.get("sources",[]))!=1
             or audit.get("decision_window")!=window
-            or (original_evidence and audit["sources"][0]!=expected_source)):
+            or audit["sources"][0]!=expected_source):
         return project("record_changed",[])
     return response

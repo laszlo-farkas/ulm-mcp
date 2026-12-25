@@ -28,7 +28,7 @@ def validity_window(valid_from: str, valid_until: str | None) -> tuple[int, int 
 
 
 def historical_timestamp(value: str, mode: str) -> int:
-    if mode != "dsl":
+    if mode not in {"dsl", "original"}:
         raise ValueError("Historical recall currently supports text only")
     return timestamp(value)
 

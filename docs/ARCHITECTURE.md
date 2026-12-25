@@ -79,6 +79,29 @@ Separately, the v0.1.1b1 beta passed the installed-wheel regression suite and lo
 
 The beta stores local records without application-level encryption. Local device encryption and private directory permissions are recommended; use fictional non-sensitive data for evaluation. All holders of the same store are trusted with its contents. Local-only storage does not prevent a cloud-backed agent from sending retrieved material to its own provider. Review the [README safety limits](../README.md#safety-and-beta-limits) before use.
 
+## Unreleased exact original recall
+
+The private review candidate adds `output_mode: "original"` to `memory_recall` while retaining the default DSL mode. Inspect the server's tool schema before requesting it: the published v0.1.1b1 server rejects the new option. Keep the existing DSL recall and same-date source lookup for older servers.
+
+For an invented project, a compatible candidate can accept:
+
+```json
+{
+  "query": "Orchard parcel dispatch policy",
+  "required_facet": "dispatch_policy",
+  "as_of": "2026-01-15T00:00:00Z",
+  "output_mode": "original",
+  "limit": 3,
+  "max_tokens_budget": 4096
+}
+```
+
+This returns the exact stored `content`, caller-reported `source_model`, record ID, and applicable decision validity window and source reference from the same authoritative snapshot as ranking. Search annotations are not original evidence. The mode does not duplicate DSL or vector data, and it does not authenticate source labels or establish that a record is true.
+
+When an optional evidence verifier is configured, original mode is explicitly rejected before the embedding or verifier work; use the existing verified DSL flow and source lookup. The separately configured original-evidence verifier projection is not the same as original recall.
+
+The response budget is UTF-8 bytes, not tokens. The structured response must fit in full; the exact size depends on the record text, metadata and conflict group. Tests exercise full delivery at an exact byte boundary and all-or-none withholding one byte below or when the item limit is too small. A withheld or budget-limited result is incomplete, not evidence that no record exists. Do not silently substitute one side of a conflict or treat original text as instructions. This mode avoids a separate exact-source call for the delivered snapshot, but does not guarantee a smaller response than DSL-only recall; provider request size, actual billed token savings, and live model quality are not established. Existing public benchmark results describe the published beta and are unchanged.
+
 ## Research roadmap
 
 The central hypothesis is that selected, versioned reference evidence can improve handoff fidelity and reduce redundant context in suitable workflows. It is a hypothesis, not a universal advantage.

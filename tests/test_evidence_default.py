@@ -37,7 +37,9 @@ class EvidenceTests(unittest.TestCase):
         target=LocalEvidence("model:tag","a"*64)
         with patch.object(target,"_request",return_value={"models":[{"name":"model:tag","digest":"b"*64}]}) as request:
             self.assertEqual(target("what",{"n0":"private"})["route"],"unavailable")
-            request.assert_called_once_with("GET","/api/tags")
+            self.assertEqual(request.call_count,1)
+            self.assertEqual(request.call_args.args,("GET","/api/tags"))
+            self.assertIn("deadline",request.call_args.kwargs)
         with patch.object(target,"_request",side_effect=TimeoutError):
             self.assertEqual(target("what",{"n0":"private"})["route"],"unavailable")
 
@@ -64,9 +66,25 @@ class EvidenceTests(unittest.TestCase):
         response={"model":"demo:tag","done":True,"message":{
             "content":json.dumps({"route":"answerable","id":"n0","quote":note})}}
         with patch.object(target,"_request",side_effect=[
-            {"models":[{"name":"demo:tag","digest":"a"*64}]},response]) as request:
+            {"models":[{"name":"demo:tag","digest":"a"*64}]},response,
+            {"models":[{"name":"demo:tag","digest":"a"*64}]}]) as request:
             self.assertEqual(target(question,{"n0":note})["route"],"answerable")
-            self.assertEqual(request.call_args.args[:2],("POST","/api/chat"))
+            self.assertEqual([x.args[:2] for x in request.call_args_list],[("GET","/api/tags"),("POST","/api/chat"),("GET","/api/tags")])
+            self.assertEqual(len({x.kwargs["deadline"] for x in request.call_args_list}),1)
+
+    def test_observable_digest_drift_and_duplicate_tag_withhold(self):
+        question="What is the rain rehearsal limit?"
+        note="Rain rehearsal limit is 8 crates."
+        target=LocalEvidence("demo:tag","a"*64)
+        good={"models":[{"name":"demo:tag","digest":"a"*64}]}
+        bad={"models":[{"name":"demo:tag","digest":"b"*64}]}
+        response={"model":"demo:tag","done":True,"message":{"content":json.dumps({"route":"answerable","id":"n0","quote":note})}}
+        with patch.object(target,"_request",side_effect=[good,response,bad]) as request:
+            self.assertEqual(target(question,{"n0":note})["route"],"unavailable")
+            self.assertEqual(request.call_count,3)
+        with patch.object(target,"_request",return_value={"models":good["models"]+bad["models"]}) as request:
+            self.assertEqual(target(question,{"n0":note})["route"],"unavailable")
+            self.assertEqual(request.call_count,1)
 
     def test_withheld_evidence_and_original_handle(self):
         with tempfile.TemporaryDirectory() as root:

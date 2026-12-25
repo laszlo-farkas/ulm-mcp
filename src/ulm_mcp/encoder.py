@@ -101,17 +101,21 @@ class Nomic:
 class DeferredNomic:
     """Validate metadata now; share one offline load across semantic MCP calls."""
 
-    def __init__(self, path: Path, model_id: str, *, wait_seconds: float = 10.0):
+    def __init__(self, path: Path, model_id: str, *, wait_seconds: float = 10.0, executor=None):
         self.space = _nomic_checkpoint(path, model_id)
         self._path = path
         self._model_id = model_id
         self._wait_seconds = wait_seconds
+        self._executor = executor
         self._task: asyncio.Task[Nomic | None] | None = None
         self._encoder: Nomic | None = None
 
     async def _load(self) -> Nomic | None:
         try:
-            model = await asyncio.to_thread(Nomic, self._path, self._model_id)
+            if self._executor is None:
+                model = await asyncio.to_thread(Nomic, self._path, self._model_id)
+            else:
+                model = await asyncio.get_running_loop().run_in_executor(self._executor, Nomic, self._path, self._model_id)
             if model.space != self.space:
                 raise RuntimeError("Embedding space changed during initialization")
             self._encoder = model
@@ -138,4 +142,9 @@ class DeferredNomic:
     def encode(self, text: str, *, query: bool = False) -> list[float]:
         if self._encoder is None:
             raise RuntimeError("Local embedding model has not loaded")
-        return self._encoder.encode(text, query=query)
+        if self._encoder.space != self.space:
+            raise RuntimeError("Embedding space changed before computation")
+        result = self._encoder.encode(text, query=query)
+        if self._encoder.space != self.space:
+            raise RuntimeError("Embedding space changed during computation")
+        return result

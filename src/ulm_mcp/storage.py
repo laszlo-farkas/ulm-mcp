@@ -20,6 +20,7 @@ from qdrant_client import QdrantClient, models
 
 from .dsl import encode as encode_dsl
 from .encoder import DIM, Encoder, input_text, unit
+from .compute import run_sync, work
 from .temporal import KEY, REFERENCE, decision_window_fields, historical_timestamp, render, timestamp, validity_window
 from .relevance import passes_direct_gate
 
@@ -233,6 +234,11 @@ class Memory:
 
     def ingest(self, content: str, source_model: str, importance: float = 0.5,
                *, search_text_en: str | None = None, facets: list[str] | None = None):
+        return run_sync(self._ingest_steps(content, source_model, importance,
+                                         search_text_en=search_text_en, facets=facets))
+
+    def _ingest_steps(self, content: str, source_model: str, importance: float = 0.5,
+               *, search_text_en: str | None = None, facets: list[str] | None = None):
         content, source, text, tags = normalize_ingest(
             content, source_model, importance, search_text_en, facets
         )
@@ -247,7 +253,7 @@ class Memory:
                 if old["archived"]:
                     self._changed([old["id"]])
                 return {"id": old["id"], "deduplicated": True, "similarity_candidates": []}
-        vector = unit(self.encoder.encode(text or content))
+        vector = yield work(self.encoder, text or content)
         with self.transaction(write=True):
             # Another stdio process can ingest the same text while we encode.
             old = self.db.execute("SELECT id,archived FROM node WHERE fingerprint=?", (fingerprint,)).fetchone()
@@ -276,6 +282,15 @@ class Memory:
                         source_model: str, source_ref: str, valid_from: str,
                         valid_until: str | None = None, replaces: str | None = None,
                         search_text_en: str | None = None, facets: list[str] | None = None):
+        return run_sync(self._record_decision_steps(decision_key=decision_key, decision=decision,
+            rationale=rationale, constraint=constraint, source_model=source_model, source_ref=source_ref,
+            valid_from=valid_from, valid_until=valid_until, replaces=replaces,
+            search_text_en=search_text_en, facets=facets))
+
+    def _record_decision_steps(self, *, decision_key: str, decision: str, rationale: str, constraint: str,
+                        source_model: str, source_ref: str, valid_from: str,
+                        valid_until: str | None = None, replaces: str | None = None,
+                        search_text_en: str | None = None, facets: list[str] | None = None):
         if not KEY.fullmatch(decision_key) or not REFERENCE.fullmatch(source_ref) or "://" in source_ref:
             raise ValueError("Invalid decision key or opaque source reference")
         fields = [input_text(text, 450) for text in (decision, rationale, constraint)]
@@ -288,7 +303,7 @@ class Memory:
             [decision_key, content, source_ref, source_model, start, end, replaces],
             ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
         text, tags = normalize_annotation(search_text_en, facets)
-        vector = unit(self.encoder.encode(text or content))
+        vector = yield work(self.encoder, text or content)
         with self.transaction(write=True):
             old = self.db.execute("""SELECT n.id,n.fingerprint FROM decision_version d
                 JOIN node n ON n.id=d.id WHERE d.decision_key=? AND d.valid_from=?""",
@@ -392,9 +407,15 @@ class Memory:
     def recall(self, query: str, limit: int, mode: str, max_tokens_budget: int = 600,
                *, as_of: str | None = None, required_facet: str | None = None,
                track_access: bool = True):
+        return run_sync(self._recall_steps(query, limit, mode, max_tokens_budget,
+                                          as_of=as_of, required_facet=required_facet, track_access=track_access))
+
+    def _recall_steps(self, query: str, limit: int, mode: str, max_tokens_budget: int = 600,
+               *, as_of: str | None = None, required_facet: str | None = None,
+               track_access: bool = True):
         if required_facet is not None:
             validate_facet(required_facet)
-        if not 1 <= limit <= 20 or mode not in {"dsl", "latent", "hybrid"}:
+        if not 1 <= limit <= 20 or mode not in {"dsl", "latent", "hybrid", "original"}:
             raise ValueError("Invalid recall options")
         if not 256 <= max_tokens_budget <= 8192:
             raise ValueError("Invalid recall budget")
@@ -409,7 +430,7 @@ class Memory:
         if size() > max_tokens_budget:
             raise ValueError("Budget is too small for result metadata")
         query = input_text(query)
-        vector = unit(self.encoder.encode(query, query=True))
+        vector = yield work(self.encoder, query, query=True)
         terms = self._terms(query)
         # Candidate-only retrieval pins one WAL snapshot without taking the
         # writer slot. After verification only delivered results are counted.
@@ -452,19 +473,25 @@ class Memory:
                 row = self.db.execute("SELECT * FROM node WHERE id=? AND archived=0", (key,)).fetchone()
                 if row:
                     priority = score * (0.75 + 0.25 * row["importance"])
-                    candidates.append((priority, key, score, reason, row["content"]))
-            def make_item(key, score, reason, content):
+                    candidates.append((priority, key, score, reason, row["content"], row["source"]))
+            def make_item(key, score, reason, content, source_model):
                 item = {"id": key, "score": round(score, 4), "via": reason}
                 item.update(self._decision_window(key))
-                if mode != "latent":
-                    # Quoted values are untrusted data; do not strip conditions or punctuation.
-                    item["dsl"] = encode_dsl(content)
-                if mode != "dsl":
-                    item["vector_uri"] = f"ulm://vector/{key}"
+                if mode == "original":
+                    # Exact stored text and caller-reported provenance come
+                    # from the same canonical snapshot as ranking and dates.
+                    # Never substitute an indexing annotation or duplicate DSL.
+                    item.update(content=content, source_model=source_model)
+                else:
+                    if mode != "latent":
+                        # Quoted values are untrusted data; do not strip conditions or punctuation.
+                        item["dsl"] = encode_dsl(content)
+                    if mode != "dsl":
+                        item["vector_uri"] = f"ulm://vector/{key}"
                 return item
 
             visited = set()
-            for _, key, score, reason, content in sorted(candidates, key=lambda x: (-x[0],x[1])):
+            for _, key, score, reason, content, source_model in sorted(candidates, key=lambda x: (-x[0],x[1])):
                 if key in visited:
                     continue
                 remaining = limit - len(result)
@@ -473,15 +500,16 @@ class Memory:
                     response["conflicts_omitted"] = True
                     continue
                 visited.update(members)
-                batch = [make_item(key, score, reason, content)]
+                batch = [make_item(key, score, reason, content, source_model)]
                 for other in sorted(members - {key}):
-                    other_content = self.db.execute("SELECT content FROM node WHERE id=? AND archived=0",
+                    other_content = self.db.execute("SELECT content,source FROM node WHERE id=? AND archived=0",
                                                     (other,)).fetchone()
                     if other_content is None:
                         # Fail closed rather than reporting one side as uncontested.
                         response["conflicts_omitted"] = True
                         break
-                    batch.append(make_item(other, scores.get(other, (0, ""))[0], "conflict", other_content[0]))
+                    batch.append(make_item(other, scores.get(other, (0, ""))[0], "conflict",
+                                           other_content["content"], other_content["source"]))
                 else:
                     previous = response.get("conflicts")
                     if evidence:
